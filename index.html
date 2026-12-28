@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1020">
+  <title>Absensi Siswa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-orb orb-2" aria-hidden="true"></div>
+
+  <header class="app-header glass">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="8" y="2" width="8" height="4" rx="1"></rect>
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+            <path d="m9 14 2 2 4-4"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Absensi Siswa</h1>
+          <p class="status-badge" id="connection-badge">
+            <span class="dot"></span>
+            <span id="connection-text">Siap</span>
+          </p>
+        </div>
+      </div>
+      <button type="button" id="btn-refresh" class="icon-btn" title="Muat ulang data" aria-label="Muat ulang data">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+          <path d="M21 3v6h-6"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="config-banner" class="alert-banner alert-warn hidden">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"></path>
+        <line x1="12" y1="9" x2="12" y2="13"></line>
+        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+      </svg>
+      <div>
+        <strong>URL Web App belum diisi.</strong>
+        Buka <code>app.js</code> di Acode lalu tempelkan URL Web App Apps Script Anda pada variabel <code>GAS_WEB_APP_URL</code>.
+      </div>
+    </div>
+
+    <!-- HALAMAN 1: INPUT ABSEN -->
+    <section id="page-input" class="page active" aria-label="Halaman Input Absen">
+      <div class="card glass filter-card">
+        <div class="filter-grid">
+          <div class="field">
+            <label for="input-kelas">Kelas</label>
+            <select id="input-kelas">
+              <option value="SEMUA">Semua Kelas</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="input-tanggal">Tanggal</label>
+            <input type="date" id="input-tanggal">
+          </div>
+        </div>
+
+        <div class="quick-stats" aria-live="polite">
+          <span class="chip chip-h">H <b id="count-h">0</b></span>
+          <span class="chip chip-s">S <b id="count-s">0</b></span>
+          <span class="chip chip-i">I <b id="count-i">0</b></span>
+          <span class="chip chip-a">A <b id="count-a">0</b></span>
+          <span class="chip chip-total">Total <b id="count-total">0</b></span>
+        </div>
+
+        <div class="quick-actions">
+          <button type="button" id="btn-set-hadir" class="btn btn-soft">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <path d="m9 11 3 3L22 4"></path>
+            </svg>
+            Set Semua Hadir
+          </button>
+          <button type="button" id="btn-reset-draft" class="btn btn-ghost">Reset Pilihan</button>
+        </div>
+      </div>
+
+      <!-- Info Anti-Duplikat jika tanggal sudah punya catatan -->
+      <div id="duplicate-banner" class="card glass dup-banner hidden">
+        <p id="duplicate-text" class="dup-text"></p>
+        <div class="dup-modes" role="radiogroup" aria-label="Penanganan data duplikat">
+          <label class="radio-pill">
+            <input type="radio" name="dupMode" value="update" checked>
+            <span>Update Data Lama</span>
+          </label>
+          <label class="radio-pill">
+            <input type="radio" name="dupMode" value="skip">
+            <span>Lewati Duplikat</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Daftar Kartu Siswa -->
+      <div id="student-list" class="student-list" aria-live="polite">
+        <div class="state-box">
+          <div class="loader-ring"></div>
+          <p>Memuat daftar siswa...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- HALAMAN 2: REKAP ABSENSI -->
+    <section id="page-rekap" class="page hidden" aria-label="Halaman Rekap Absensi">
+      <div class="card glass filter-card">
+        <div class="filter-grid">
+          <div class="field">
+            <label for="rekap-kelas">Kelas</label>
+            <select id="rekap-kelas">
+              <option value="SEMUA">Semua Kelas</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="rekap-bulan">Bulan</label>
+            <input type="month" id="rekap-bulan">
+          </div>
+        </div>
+        <button type="button" id="btn-load-rekap" class="btn btn-primary btn-full">
+          <span class="btn-spinner hidden" aria-hidden="true"></span>
+          <span class="btn-label">Tampilkan Rekap</span>
+        </button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card glass">
+          <span class="kpi-label">Rata-rata Hadir</span>
+          <strong class="kpi-value accent" id="rekap-avg">0%</strong>
+          <small class="kpi-sub" id="rekap-hari-efektif">0 hari efektif tercatat</small>
+        </div>
+        <div class="kpi-card glass">
+          <span class="kpi-label">Total Hadir (H)</span>
+          <strong class="kpi-value color-h" id="rekap-total-h">0</strong>
+          <small class="kpi-sub">Akumulasi bulan ini</small>
+        </div>
+        <div class="kpi-card glass">
+          <span class="kpi-label">Sakit &amp; Izin (S+I)</span>
+          <strong class="kpi-value color-s" id="rekap-total-si">0</strong>
+          <small class="kpi-sub">Total ketidakhadiran izin</small>
+        </div>
+        <div class="kpi-card glass">
+          <span class="kpi-label">Total Alpha (A)</span>
+          <strong class="kpi-value color-a" id="rekap-total-a">0</strong>
+          <small class="kpi-sub">Tanpa keterangan</small>
+        </div>
+      </div>
+
+      <div class="card glass table-card">
+        <div class="table-header">
+          <h2>Rekap Kehadiran</h2>
+          <span class="formula-pill">(H / Total Hari) &times; 100%</span>
+        </div>
+        <div class="table-wrap">
+          <table class="rekap-table">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>NIS</th>
+                <th>Nama</th>
+                <th>Kelas</th>
+                <th class="num">H</th>
+                <th class="num">S</th>
+                <th class="num">I</th>
+                <th class="num">A</th>
+                <th class="num">Total</th>
+                <th class="num">% Hadir</th>
+              </tr>
+            </thead>
+            <tbody id="rekap-table-body">
+              <tr>
+                <td colspan="10" class="table-empty">Pilih filter lalu tekan Tampilkan Rekap.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sticky Save Bar (khusus tab Input) -->
+  <div id="save-bar" class="save-bar glass">
+    <div class="save-meta">
+      <span id="save-progress-text">0 dari 0 siswa dipilih</span>
+    </div>
+    <button type="button" id="btn-simpan" class="btn btn-primary">
+      <span class="btn-spinner hidden" aria-hidden="true"></span>
+      <span class="btn-label">Simpan Absensi</span>
+    </button>
+  </div>
+
+  <!-- Floating Bottom Tab Bar -->
+  <nav class="bottom-nav glass" aria-label="Navigasi utama">
+    <button type="button" class="nav-item active" data-tab="input">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 20h9"></path>
+        <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"></path>
+      </svg>
+      <span>Input Absen</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="rekap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 3v18h18"></path>
+        <path d="m19 9-5 5-4-4-3 3"></path>
+      </svg>
+      <span>Rekap</span>
+    </button>
+  </nav>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="toast-container" aria-live="assertive"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
