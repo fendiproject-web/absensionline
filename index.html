@@ -3,225 +3,352 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0d1020">
-  <title>Absensi Siswa</title>
+  <title>Absensi Sekolah — Multi-Role & QR</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <!-- Library Scan QR & Generate QR (ringan, CDN) -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 </head>
 <body>
-  <div class="bg-orb orb-1" aria-hidden="true"></div>
-  <div class="bg-orb orb-2" aria-hidden="true"></div>
-
-  <header class="app-header glass">
-    <div class="header-inner">
-      <div class="brand">
-        <div class="brand-icon" aria-hidden="true">
+  <!-- ========== VIEW 1: LOGIN (DESAIN GAMBAR 1) ========== -->
+  <section id="login-view" class="login-wrapper">
+    <div class="login-card">
+      <div class="login-hero">
+        <div class="hero-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="8" y="2" width="8" height="4" rx="1"></rect>
-            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
-            <path d="m9 14 2 2 4-4"></path>
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
           </svg>
         </div>
-        <div>
-          <h1 class="brand-title">Absensi Siswa</h1>
-          <p class="status-badge" id="connection-badge">
-            <span class="dot"></span>
-            <span id="connection-text">Siap</span>
-          </p>
-        </div>
-      </div>
-      <button type="button" id="btn-refresh" class="icon-btn" title="Muat ulang data" aria-label="Muat ulang data">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
-          <path d="M21 3v6h-6"></path>
+        <svg class="hero-wave" viewBox="0 0 500 100" preserveAspectRatio="none">
+          <path d="M0,45 C160,110 340,-10 500,55 L500,100 L0,100 Z" fill="#ffffff"></path>
         </svg>
-      </button>
-    </div>
-  </header>
-
-  <main class="container">
-    <div id="config-banner" class="alert-banner alert-warn hidden">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"></path>
-        <line x1="12" y1="9" x2="12" y2="13"></line>
-        <line x1="12" y1="17" x2="12.01" y2="17"></line>
-      </svg>
-      <div>
-        <strong>URL Web App belum diisi.</strong>
-        Buka <code>app.js</code> di Acode lalu tempelkan URL Web App Apps Script Anda pada variabel <code>GAS_WEB_APP_URL</code>.
       </div>
-    </div>
 
-    <!-- HALAMAN 1: INPUT ABSEN -->
-    <section id="page-input" class="page active" aria-label="Halaman Input Absen">
-      <div class="card glass filter-card">
-        <div class="filter-grid">
-          <div class="field">
-            <label for="input-kelas">Kelas</label>
-            <select id="input-kelas">
-              <option value="SEMUA">Semua Kelas</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="input-tanggal">Tanggal</label>
-            <input type="date" id="input-tanggal">
-          </div>
+      <form id="login-form" class="login-body">
+        <h1 class="login-title">Selamat Datang</h1>
+        <p class="login-sub">Masuk ke sistem absensi sekolah</p>
+
+        <div class="login-input-wrap">
+          <span class="input-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-10 6L2 7"></path></svg>
+          </span>
+          <input type="email" id="login-email" placeholder="Masukkan Email" required autocomplete="username">
         </div>
 
-        <div class="quick-stats" aria-live="polite">
-          <span class="chip chip-h">H <b id="count-h">0</b></span>
-          <span class="chip chip-s">S <b id="count-s">0</b></span>
-          <span class="chip chip-i">I <b id="count-i">0</b></span>
-          <span class="chip chip-a">A <b id="count-a">0</b></span>
-          <span class="chip chip-total">Total <b id="count-total">0</b></span>
-        </div>
-
-        <div class="quick-actions">
-          <button type="button" id="btn-set-hadir" class="btn btn-soft">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-              <path d="m9 11 3 3L22 4"></path>
-            </svg>
-            Set Semua Hadir
+        <div class="login-input-wrap">
+          <span class="input-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          </span>
+          <input type="password" id="login-password" placeholder="Kata Sandi" required autocomplete="current-password">
+          <button type="button" id="toggle-pass" class="eye-btn" aria-label="Lihat sandi">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
           </button>
-          <button type="button" id="btn-reset-draft" class="btn btn-ghost">Reset Pilihan</button>
         </div>
-      </div>
 
-      <!-- Info Anti-Duplikat jika tanggal sudah punya catatan -->
-      <div id="duplicate-banner" class="card glass dup-banner hidden">
-        <p id="duplicate-text" class="dup-text"></p>
-        <div class="dup-modes" role="radiogroup" aria-label="Penanganan data duplikat">
-          <label class="radio-pill">
-            <input type="radio" name="dupMode" value="update" checked>
-            <span>Update Data Lama</span>
-          </label>
-          <label class="radio-pill">
-            <input type="radio" name="dupMode" value="skip">
-            <span>Lewati Duplikat</span>
-          </label>
-        </div>
-      </div>
-
-      <!-- Daftar Kartu Siswa -->
-      <div id="student-list" class="student-list" aria-live="polite">
-        <div class="state-box">
-          <div class="loader-ring"></div>
-          <p>Memuat daftar siswa...</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- HALAMAN 2: REKAP ABSENSI -->
-    <section id="page-rekap" class="page hidden" aria-label="Halaman Rekap Absensi">
-      <div class="card glass filter-card">
-        <div class="filter-grid">
-          <div class="field">
-            <label for="rekap-kelas">Kelas</label>
-            <select id="rekap-kelas">
-              <option value="SEMUA">Semua Kelas</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="rekap-bulan">Bulan</label>
-            <input type="month" id="rekap-bulan">
-          </div>
-        </div>
-        <button type="button" id="btn-load-rekap" class="btn btn-primary btn-full">
-          <span class="btn-spinner hidden" aria-hidden="true"></span>
-          <span class="btn-label">Tampilkan Rekap</span>
+        <button type="submit" id="btn-login" class="btn-login-pill">
+          <span class="btn-spinner hidden"></span>
+          <span class="btn-label">Login</span>
         </button>
-      </div>
 
-      <div class="kpi-grid">
-        <div class="kpi-card glass">
-          <span class="kpi-label">Rata-rata Hadir</span>
-          <strong class="kpi-value accent" id="rekap-avg">0%</strong>
-          <small class="kpi-sub" id="rekap-hari-efektif">0 hari efektif tercatat</small>
-        </div>
-        <div class="kpi-card glass">
-          <span class="kpi-label">Total Hadir (H)</span>
-          <strong class="kpi-value color-h" id="rekap-total-h">0</strong>
-          <small class="kpi-sub">Akumulasi bulan ini</small>
-        </div>
-        <div class="kpi-card glass">
-          <span class="kpi-label">Sakit &amp; Izin (S+I)</span>
-          <strong class="kpi-value color-s" id="rekap-total-si">0</strong>
-          <small class="kpi-sub">Total ketidakhadiran izin</small>
-        </div>
-        <div class="kpi-card glass">
-          <span class="kpi-label">Total Alpha (A)</span>
-          <strong class="kpi-value color-a" id="rekap-total-a">0</strong>
-          <small class="kpi-sub">Tanpa keterangan</small>
-        </div>
-      </div>
-
-      <div class="card glass table-card">
-        <div class="table-header">
-          <h2>Rekap Kehadiran</h2>
-          <span class="formula-pill">(H / Total Hari) &times; 100%</span>
-        </div>
-        <div class="table-wrap">
-          <table class="rekap-table">
-            <thead>
-              <tr>
-                <th>No</th>
-                <th>NIS</th>
-                <th>Nama</th>
-                <th>Kelas</th>
-                <th class="num">H</th>
-                <th class="num">S</th>
-                <th class="num">I</th>
-                <th class="num">A</th>
-                <th class="num">Total</th>
-                <th class="num">% Hadir</th>
-              </tr>
-            </thead>
-            <tbody id="rekap-table-body">
-              <tr>
-                <td colspan="10" class="table-empty">Pilih filter lalu tekan Tampilkan Rekap.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Sticky Save Bar (khusus tab Input) -->
-  <div id="save-bar" class="save-bar glass">
-    <div class="save-meta">
-      <span id="save-progress-text">0 dari 0 siswa dipilih</span>
+        <p class="login-hint">Default Owner: <b>owner@sekolah.id</b> / <b>owner123</b></p>
+      </form>
     </div>
-    <button type="button" id="btn-simpan" class="btn btn-primary">
-      <span class="btn-spinner hidden" aria-hidden="true"></span>
-      <span class="btn-label">Simpan Absensi</span>
-    </button>
+  </section>
+
+  <!-- ========== VIEW 2: DASHBOARD (DESAIN GAMBAR 2) ========== -->
+  <div id="app-shell" class="app-shell hidden">
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+    <!-- Sidebar Teal -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">A</div>
+        <div>
+          <span class="brand-name">AbsensiKu</span>
+          <small id="sidebar-role" class="brand-role">OWNER</small>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <button type="button" class="side-link active" data-page="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+          <span>Dashboard</span>
+        </button>
+        <button type="button" class="side-link" data-page="absen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+          <span>Absen &amp; Scan QR</span>
+        </button>
+        <button type="button" class="side-link" data-page="qr-siswa">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M7 8h4v4H7z"></path><path d="M14 8h3M14 12h3M7 16h10"></path></svg>
+          <span>Kartu QR Siswa</span>
+        </button>
+        <button type="button" class="side-link owner-only" data-page="jadwal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>
+          <span>Jadwal &amp; Jam</span>
+        </button>
+        <button type="button" class="side-link owner-only" data-page="users">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path></svg>
+          <span>Akun &amp; Guru</span>
+        </button>
+        <button type="button" class="side-link" data-page="profil">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="5"></circle><path d="M20 21a8 8 0 1 0-16 0"></path></svg>
+          <span>Profil Saya</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="promo-card">
+          <p class="promo-title">Waktu Server WIB</p>
+          <p id="live-clock" class="promo-clock">--:--:--</p>
+          <button type="button" id="btn-logout" class="btn-yellow btn-full">Keluar</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Panel Konten Putih -->
+    <div class="main-panel">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="btn-menu" class="menu-btn" aria-label="Buka menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+          </button>
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+            <input type="text" id="global-search" placeholder="Cari siswa / kelas / mapel...">
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="user-chip">
+            <span id="top-user-name">User</span>
+            <div id="top-avatar" class="top-avatar">U</div>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- PAGE: DASHBOARD / ANALISIS PER KELAS -->
+        <section id="page-dashboard" class="view-page active">
+          <div class="page-head">
+            <div>
+              <h2>Analisis Kehadiran</h2>
+              <p class="muted">Rekap absensi per kelas, mapel, dan guru (WIB)</p>
+            </div>
+            <div class="head-actions">
+              <button type="button" id="btn-auto-alpha" class="btn-teal owner-only">Cek Auto-Alpha</button>
+            </div>
+          </div>
+
+          <div class="filter-bar">
+            <div class="custom-dd" id="dd-dash-kelas" data-placeholder="Semua Kelas"></div>
+            <input type="month" id="dash-bulan" class="styled-input">
+            <button type="button" id="btn-refresh-dash" class="btn-soft-teal">Terapkan</button>
+          </div>
+
+          <!-- Chart Bar ala Gambar 2 -->
+          <div class="chart-card">
+            <div class="chart-legend">
+              <span class="leg"><i class="dot-blue"></i> Persentase Hadir (%)</span>
+              <span class="leg"><i class="dot-yellow"></i> Kelas Tertinggi</span>
+            </div>
+            <div id="class-chart" class="bar-chart"></div>
+          </div>
+
+          <div class="kpi-strip">
+            <div class="mini-kpi"><span>Hadir (H)</span><b id="kpi-h" class="c-teal">0</b></div>
+            <div class="mini-kpi"><span>Lambat (L)</span><b id="kpi-l" class="c-yellow">0</b></div>
+            <div class="mini-kpi"><span>Sakit/Izin</span><b id="kpi-si" class="c-blue">0</b></div>
+            <div class="mini-kpi"><span>Alpha (A)</span><b id="kpi-a" class="c-red">0</b></div>
+          </div>
+
+          <div class="table-card">
+            <div class="table-head"><h3>Rincian Kehadiran Siswa</h3></div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr><th>NIS</th><th>Nama</th><th>Kelas</th><th>H</th><th>L</th><th>S</th><th>I</th><th>A</th><th>% Hadir</th></tr>
+                </thead>
+                <tbody id="analisis-tbody">
+                  <tr><td colspan="9" class="empty-cell">Memuat data analisis...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE: ABSEN MANUAL & SCAN QR -->
+        <section id="page-absen" class="view-page hidden">
+          <div class="page-head">
+            <div>
+              <h2>Absen &amp; Scan QR</h2>
+              <p class="muted">Otomatis mendeteksi kelas siswa, telat, dan jadwal aktif</p>
+            </div>
+            <div class="mode-toggle">
+              <button type="button" class="mode-btn active" data-mode="scan">Scan QR</button>
+              <button type="button" class="mode-btn" data-mode="manual">Manual</button>
+            </div>
+          </div>
+
+          <div class="filter-bar">
+            <div class="custom-dd" id="dd-absen-jadwal" data-placeholder="Pilih Jadwal / Mapel"></div>
+            <input type="date" id="absen-tanggal" class="styled-input">
+          </div>
+
+          <!-- Panel Scan QR -->
+          <div id="panel-scan" class="scan-card">
+            <div id="qr-reader" class="qr-reader"></div>
+            <div class="scan-controls">
+              <button type="button" id="btn-start-scan" class="btn-teal">Mulai Kamera Scan</button>
+              <button type="button" id="btn-stop-scan" class="btn-outline hidden">Hentikan Kamera</button>
+            </div>
+            <div class="manual-nis-scan">
+              <input type="text" id="input-nis-quick" class="styled-input" placeholder="Atau ketik NIS lalu tekan Enter...">
+              <button type="button" id="btn-nis-quick" class="btn-soft-teal">Catat</button>
+            </div>
+            <div id="scan-result" class="scan-result hidden"></div>
+          </div>
+
+          <!-- Panel Manual -->
+          <div id="panel-manual" class="hidden">
+            <div class="manual-toolbar">
+              <button type="button" id="btn-all-hadir" class="btn-soft-teal">Set Semua Hadir</button>
+              <button type="button" id="btn-simpan-manual" class="btn-teal">Simpan Absensi Manual</button>
+            </div>
+            <div id="manual-list" class="student-grid"></div>
+          </div>
+        </section>
+
+        <!-- PAGE: KARTU QR SISWA & DOWNLOAD -->
+        <section id="page-qr-siswa" class="view-page hidden">
+          <div class="page-head">
+            <div>
+              <h2>Kartu QR Siswa</h2>
+              <p class="muted">Download kartu QR berisi Nama, NIS, dan Kelas siswa</p>
+            </div>
+            <button type="button" id="btn-open-add-siswa" class="btn-teal owner-only">+ Tambah Siswa</button>
+          </div>
+          <div class="filter-bar">
+            <div class="custom-dd" id="dd-qr-kelas" data-placeholder="Semua Kelas"></div>
+          </div>
+          <div id="qr-cards-grid" class="qr-cards-grid"></div>
+        </section>
+
+        <!-- PAGE: JADWAL & JAM (OWNER) -->
+        <section id="page-jadwal" class="view-page hidden">
+          <div class="page-head">
+            <div>
+              <h2>Jadwal Mata Pelajaran</h2>
+              <p class="muted">Atur jam masuk, batas terlambat, dan jam selesai (Auto-Alpha)</p>
+            </div>
+          </div>
+          <form id="form-jadwal" class="form-card">
+            <div class="form-grid">
+              <div class="custom-dd" id="dd-jdw-hari" data-placeholder="Pilih Hari"></div>
+              <input type="text" id="jdw-kelas" class="styled-input" placeholder="Kelas (mis. X IPA 1)" required>
+              <input type="text" id="jdw-mapel" class="styled-input" placeholder="Mata Pelajaran" required>
+              <div class="custom-dd" id="dd-jdw-guru" data-placeholder="Pilih Guru"></div>
+              <div class="time-field"><label>Jam Masuk</label><input type="time" id="jdw-mulai" class="styled-input" value="07:00" required></div>
+              <div class="time-field"><label>Batas Lambat</label><input type="time" id="jdw-batas" class="styled-input" value="07:20" required></div>
+              <div class="time-field"><label>Jam Selesai</label><input type="time" id="jdw-selesai" class="styled-input" value="08:30" required></div>
+            </div>
+            <button type="submit" class="btn-teal">Simpan Jadwal</button>
+          </form>
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead><tr><th>Hari</th><th>Kelas</th><th>Mapel</th><th>Guru</th><th>Masuk</th><th>Batas</th><th>Selesai</th><th>Aksi</th></tr></thead>
+                <tbody id="jadwal-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE: AKUN ADMIN/GURU & PENUGASAN (OWNER) -->
+        <section id="page-users" class="view-page hidden">
+          <div class="page-head">
+            <div>
+              <h2>Akun &amp; Penugasan Guru</h2>
+              <p class="muted">Kelola akun admin/guru serta wali kelas atau guru mapel</p>
+            </div>
+          </div>
+          <div class="two-col">
+            <form id="form-user" class="form-card">
+              <h3>Tambah / Edit Akun</h3>
+              <input type="hidden" id="usr-id">
+              <input type="text" id="usr-nama" class="styled-input" placeholder="Nama Lengkap" required>
+              <input type="email" id="usr-email" class="styled-input" placeholder="Email Login" required>
+              <input type="password" id="usr-pass" class="styled-input" placeholder="Kata Sandi (kosongkan jika edit)">
+              <div class="custom-dd" id="dd-usr-role" data-placeholder="Pilih Role"></div>
+              <button type="submit" class="btn-teal">Simpan Akun</button>
+            </form>
+
+            <form id="form-penugasan" class="form-card">
+              <h3>Atur Guru ↔ Kelas/Mapel</h3>
+              <div class="custom-dd" id="dd-tgs-guru" data-placeholder="Pilih Guru"></div>
+              <div class="custom-dd" id="dd-tgs-tipe" data-placeholder="Tipe Penugasan"></div>
+              <input type="text" id="tgs-kelas" class="styled-input" placeholder="Kelas (mis. X IPA 1)" required>
+              <input type="text" id="tgs-mapel" class="styled-input" placeholder="Mapel (opsional jika Wali Kelas)">
+              <button type="submit" class="btn-teal">Simpan Penugasan</button>
+            </form>
+          </div>
+
+          <div class="table-card">
+            <div class="table-head"><h3>Daftar Akun</h3></div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead><tr><th>Nama</th><th>Email</th><th>Role</th><th>Status</th><th>Aksi</th></tr></thead>
+                <tbody id="users-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <div class="table-head"><h3>Daftar Penugasan</h3></div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead><tr><th>Guru</th><th>Tipe</th><th>Kelas</th><th>Mapel</th><th>Aksi</th></tr></thead>
+                <tbody id="penugasan-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE: PROFIL (GURU / OWNER) -->
+        <section id="page-profil" class="view-page hidden">
+          <div class="page-head">
+            <div>
+              <h2>Profil Saya</h2>
+              <p class="muted">Ubah nama tampilan atau kata sandi login Anda</p>
+            </div>
+          </div>
+          <form id="form-profil" class="form-card max-sm">
+            <input type="text" id="prof-nama" class="styled-input" placeholder="Nama Lengkap" required>
+            <input type="password" id="prof-pass" class="styled-input" placeholder="Kata Sandi Baru (kosongkan jika tetap)">
+            <button type="submit" class="btn-teal">Perbarui Profil</button>
+          </form>
+        </section>
+      </main>
+    </div>
   </div>
 
-  <!-- Floating Bottom Tab Bar -->
-  <nav class="bottom-nav glass" aria-label="Navigasi utama">
-    <button type="button" class="nav-item active" data-tab="input">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 20h9"></path>
-        <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"></path>
-      </svg>
-      <span>Input Absen</span>
-    </button>
-    <button type="button" class="nav-item" data-tab="rekap">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M3 3v18h18"></path>
-        <path d="m19 9-5 5-4-4-3 3"></path>
-      </svg>
-      <span>Rekap</span>
-    </button>
-  </nav>
+  <!-- Modal Tambah Siswa -->
+  <div id="modal-siswa" class="modal hidden">
+    <form id="form-siswa" class="modal-card">
+      <h3>Tambah Data Siswa</h3>
+      <input type="text" id="sw-nis" class="styled-input" placeholder="NIS" required>
+      <input type="text" id="sw-nama" class="styled-input" placeholder="Nama Lengkap" required>
+      <input type="text" id="sw-kelas" class="styled-input" placeholder="Kelas (mis. X IPA 1)" required>
+      <div class="modal-actions">
+        <button type="button" id="btn-close-siswa" class="btn-outline">Batal</button>
+        <button type="submit" class="btn-teal">Simpan</button>
+      </div>
+    </form>
+  </div>
 
-  <!-- Toast Notification -->
-  <div id="toast-container" class="toast-container" aria-live="assertive"></div>
-
+  <div id="toast-wrap" class="toast-wrap"></div>
   <script src="app.js"></script>
 </body>
 </html>
