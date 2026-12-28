@@ -1,7 +1,7 @@
 // =====================================================================
 // TEMPEL URL WEB APP GOOGLE APPS SCRIPT DI SINI (berakhiran /exec)
 // =====================================================================
-const GAS_WEB_APP_URL = 'PASTE_URL_WEB_APP_GAS_DI_SINI';
+const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyg_RAHlbsHkX78ueCCvtkzv1ZTvZXcnNGSUddsh6Xhd1Vm4Di22KidKzC82g4nH8g/exec';
 
 const state = {
   user: JSON.parse(localStorage.getItem('absen_user') || 'null'),
